@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>TTS</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #000;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    h2, h1 {
+      color: white;
+      text-align: center;
+    }
+
+    #menu {
+      text-align: center;
+      color: white;
+    }
+
+    #menu h1 {
+      font-size: 32px;
+      margin-bottom: 40px;
+    }
+
+    .menu-buttons {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .menu-btn {
+      padding: 12px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #444;
+      color: white;
+      transition: 0.3s;
+      min-width: 150px;
+    }
+
+    .menu-btn:hover { background: #666; }
+
+    #game {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .grid {
+      display: grid;
+      gap: 2px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .cell {
+      width: 40px;
+      height: 40px;
+      border: 1px solid #000;
+      background-color: white;
+      position: relative;
+    }
+
+    .cell input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      font-size: 24px;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .cell.disabled {
+      background-color: #222;
+    }
+
+    .number {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .back-btn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      padding: 10px 20px;
+      font-size: 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #444;
+      color: white;
+      transition: 0.3s;
+    }
+
+    .back-btn:hover { background: #666; }
+
+    #cluesBox {
+      color: white;
+      margin-top: 20px;
+      text-align: left;
+      max-width: 400px;
+    }
+
+    #optionsModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .options-content {
+      background: #111;
+      padding: 20px;
+      border-radius: 10px;
+      color: white;
+      width: 300px;
+      text-align: center;
+    }
+
+    .options-content input[type="range"] {
+      width: 100%;
+    }
+
+    .close-btn {
+      margin-top: 15px;
+      padding: 8px 15px;
+      background: #444;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
+      min-width: 100px;
+    }
+
+    .close-btn:hover { background: #666; }
+  </style>
+</head>
+<body>
+  <div id="menu">
+    <h1>Teka-Teki Silang</h1>
+    <div class="menu-buttons">
+      <button class="menu-btn" onclick="startGame()">Play</button>
+      <button class="menu-btn" onclick="openOptions()">Options</button>
+    </div>
+  </div>
+
+  <div id="game">
+    <button class="back-btn" onclick="backToMenu()">← Menu</button>
+    <h2 id="levelTitle">TTS Level 1</h2>
+    <div class="grid" id="grid"></div>
+
+    <!-- Tombol Cek Jawaban -->
+    <button class="menu-btn" onclick="checkAnswers()">Cek Jawaban</button>
+
+    <!-- Clues Manual -->
+    <div id="cluesBox">
+      <div id="cluesLevel1" class="clues">
+        <h2>Clues</h2>
+        <p><b>1.</b> Alat pengukur suhu</p>
+        <p><b>2.</b> Nama planet yang di beri julukan planet merah</p>
+        <p><b>3.</b> Hewan yang bergerak merayap</p>
+        <p><b>4.</b> Tumbuhan merah wangi</p>
+        <p><b>5.</b> Alat untuk melihat benda luar angkasa</p>
+        <p><b>6.</b> Perhiasan berwarna kuning</p>
+        <p><b>7.</b> Benda yang pasti ada saat mati lampu</p>
+        <p><b>8.</b> Taj mahal berasal dari negara</p>
+        <p><b>9.</b> Satuan menit</p>
+        <p><b>10.</b> Menempati atau menandai</p>
+        <p><b>11.</b> Bahasa nasional</p>
+        <p><b>12.</b> Negara dingin</p>
+        <p><b>13.</b> Aplikasi pencari informasi</p>
+        <p><b>14.</b> Unggas yang ada dalam nyanyian anak</p>
+        <p><b>15.</b> Tukang kayu sering .... kayu</p>
+        <p><b>16.</b> Instalasi Gawat Darurat</p>
+        <p><b>17.</b> Mamalia penghasil susu</p>
+        <p><b>18.</b> ekosistem lahan basah yang ditandai dengan genangan air</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="optionsModal">
+    <div class="options-content">
+      <h2>Options</h2>
+      <label for="volume">Volume Musik</label><br>
+      <input type="range" id="volume" min="0" max="100" value="50" onchange="setVolume(this.value)">
+      <p id="volumeLabel">50%</p>
+      <button class="close-btn" onclick="closeOptions()">Tutup</button>
+    </div>
+  </div>
+
+  <audio id="bgMusic" loop>
+    <source src="https://www.bensound.com/bensound-music/bensound-dreams.mp3" type="audio/mpeg">
+  </audio>
+<script>
+  const gridElement = document.getElementById("grid");
+  const levelTitle = document.getElementById("levelTitle");
+  const music = document.getElementById("bgMusic");
+
+  const gridSize = 15;
+
+  const levels = [
+    {
+      title: "TTS Level 1",
+      soal: [
+        { row: 1, col: 1, arah: 'horizontal', jawaban: "TERMOMETER", nomor: 1 },
+        { row: 1, col: 4, arah: 'vertical', jawaban: "MARS", nomor: 2 },
+        { row: 3, col: 1, arah: 'horizontal', jawaban: "ULAR", nomor: 3 },
+        { row: 1, col: 6, arah: 'vertical', jawaban: "MAWAR", nomor: 4 },
+        { row: 1, col: 8, arah: 'vertical', jawaban: "TELESKOP", nomor: 5 },
+        { row: 4, col: 8, arah: 'horizontal', jawaban: "EMAS", nomor: 6 },
+        { row: 3, col: 2, arah: 'vertical', jawaban: "LILIN", nomor: 7 },
+        { row: 7, col: 1, arah: 'horizontal', jawaban: "INDIA", nomor: 8 },
+        { row: 7, col: 3, arah: 'vertical', jawaban: "DETIK", nomor: 9 },
+        { row: 7, col: 7, arah: 'horizontal', jawaban: "BOKING", nomor: 10 },
+        { row: 7, col: 10, arah: 'vertical', jawaban: "INGGRIS", nomor: 11 },
+        { row: 13, col: 6, arah: 'horizontal', jawaban: "SWISS", nomor: 12 },
+        { row: 10, col: 7, arah: 'horizontal', jawaban: "GOOGLE", nomor: 13 },
+        { row: 11, col: 1, arah: 'horizontal', jawaban: "KAKATUA", nomor: 14 },
+        { row: 10, col: 1, arah: 'vertical', jawaban: "UKIR", nomor: 15 },
+        { row: 6, col: 12, arah: 'vertical', jawaban: "IGD", nomor: 16 },
+        { row: 13, col: 10, arah: 'horizontal', jawaban: "SAPI", nomor: 17 },
+        { row: 1, col: 10, arah: 'horizontal', jawaban: "RAWA", nomor: 18 },
+      ]
+    }
+  ];
+
+  let currentLevel = 0;
+  let grid = [];
+
+  function loadLevel(levelIndex) {
+    currentLevel = levelIndex;
+    const level = levels[levelIndex];
+    levelTitle.textContent = level.title;
+
+    grid = Array.from({ length: gridSize }, () => Array.from({ length: gridSize }, () => null));
+
+    level.soal.forEach(soal => {
+      for (let i = 0; i < soal.jawaban.length; i++) {
+        const r = soal.row + (soal.arah === 'vertical' ? i : 0);
+        const c = soal.col + (soal.arah === 'horizontal' ? i : 0);
+        if (!grid[r][c]) grid[r][c] = { jawaban: soal.jawaban[i], nomor: null };
+        if (i === 0) grid[r][c].nomor = soal.nomor;
+      }
+    });
+
+    renderGrid();
+
+    document.querySelectorAll("#cluesBox .clues").forEach(c => c.style.display = "none");
+    document.getElementById("cluesLevel1").style.display = "block";
+  }
+
+  function renderGrid() {
+    gridElement.innerHTML = ""; 
+    gridElement.style.gridTemplateColumns = repeat(${gridSize}, 40px);
+
+    for (let r = 0; r < gridSize; r++) {
+      for (let c = 0; c < gridSize; c++) {
+        const cellData = grid[r][c];
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+
+        if (cellData) {
+          const input = document.createElement("input");
+          input.maxLength = 1;
+          input.dataset.answer = cellData.jawaban;
+          input.dataset.row = r;
+          input.dataset.col = c;
+
+          // Event auto maju
+          input.addEventListener("input", () => {
+            if (input.value.length === 1) {
+              moveFocus(r, c, 1); 
+            }
+          });
+
+          // Event auto mundur (backspace)
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Backspace" && !input.value) {
+              moveFocus(r, c, -1);
+            }
+          });
+
+          cell.appendChild(input);
+
+          if (cellData.nomor) {
+            const number = document.createElement("div");
+            number.classList.add("number");
+            number.textContent = cellData.nomor;
+            cell.appendChild(number);
+          }
+        } else {
+          cell.classList.add("disabled");
+        }
+        gridElement.appendChild(cell);
+      }
+    }
+  }
+
+  function moveFocus(row, col, direction) {
+    const inputs = document.querySelectorAll(".cell input");
+    const flat = Array.from(inputs);
+    const index = flat.findIndex(inp => parseInt(inp.dataset.row) === row && parseInt(inp.dataset.col) === col);
+
+    const next = flat[index + direction];
+    if (next) next.focus();
+  }
+
+  function checkAnswers() {
+    const inputs = document.querySelectorAll(".cell input");
+    let allCorrect = true;
+
+    inputs.forEach(input => {
+      if (input.value.toUpperCase() === input.dataset.answer) {
+        input.style.backgroundColor = "#8f8"; // hijau
+      } else if (input.value) {
+        input.style.backgroundColor = "#f88"; // merah
+        allCorrect = false;
+      } else {
+        input.style.backgroundColor = "white"; // kosong
+        allCorrect = false;
+      }
+    });
+
+    if (allCorrect) {
+      setTimeout(() => {
+        alert("🎉 Selamat! Kamu berhasil menyelesaikan TTS ini 🎉");
+      }, 200);
+    }
+  }
+
+  function startGame() {
+    document.getElementById("menu").style.display = "none";
+    document.getElementById("game").style.display = "flex";
+    loadLevel(0);
+    music.volume = 0.5;
+    music.play().catch(err => {
+      console.log("Autoplay dicegah, user harus klik dulu:", err);
+    });
+  }
+
+  function backToMenu() {
+    document.getElementById("game").style.display = "none";
+    document.getElementById("menu").style.display = "block";
+    document.querySelectorAll("#cluesBox .clues").forEach(c => c.style.display = "none");
+    music.pause();
+    music.currentTime = 0;
+  }
+
+  function openOptions() { document.getElementById("optionsModal").style.display = "flex"; }
+  function closeOptions() { document.getElementById("optionsModal").style.display = "none"; }
+  function setVolume(value) { music.volume = value / 100; document.getElementById("volumeLabel").innerText = value + "%"; }
+</script>
+</body>
+</html>
